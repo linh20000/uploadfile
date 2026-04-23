@@ -1,0 +1,46 @@
+services:
+  worker:
+    build:
+      context: ./worker
+      dockerfile: Dockerfile
+      target: dev
+    # Replicas set to 2 to handle concurrent processing
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "1"
+          memory: 2048M
+    environment:
+      - REDIS_URL=${WORKER_REDIS_URL}
+      - UPLOAD_DIR=${UPLOAD_DIR}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID}
+      - S3_ENDPOINT=${WORKER_S3_ENDPOINT}
+      - S3_ACCESS_KEY=${S3_ACCESS_KEY}
+      - S3_SECRET_KEY=${S3_SECRET_KEY}
+      - S3_BUCKET=${S3_BUCKET}
+      - LLM_API_BASE=${WORKER_LLM_API_BASE}
+      - LLM_MODEL=${LLM_MODEL}
+      - DB_URL=${WORKER_DB_URL}
+      - GOCACHE=/root/.cache/go-build
+      - GOMEMLIMIT=900MiB
+    volumes:
+      - ./worker:/app
+      - upload_data:${UPLOAD_DIR}
+      - go_cache:/go/pkg/mod
+      - build_cache:/root/.cache/go-build
+    # In a real external server, you wouldn't need extra_hosts if LM Studio is reachable by IP
+    # but for local testing on Mac, this helps.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  upload_data:
+    external: true
+    name: uploadfile_upload_data
+  go_cache:
+    external: true
+    name: uploadfile_go_cache
+  build_cache:
+    driver: local

@@ -1,0 +1,11 @@
+pyspark[connect]==3.5.3
+grpcio
+grpcio-status
+redis
+psycopg2-binary
+pandas
+pyarrow
+openpyxl
+setuptools
+requests
+boto3
